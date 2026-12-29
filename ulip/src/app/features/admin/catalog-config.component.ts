@@ -56,7 +56,7 @@ import { NotifyService } from '../../shared/ui/notify.service';
 
     <app-dialog variant="drawer" [open]="!!form" [title]="form?.displayName || 'Edit API'" [subtitle]="'API #' + form?.apiId" (close)="form = null" width="520px">
       <ng-container *ngIf="form as f">
-        <label class="field"><span class="field-label">Display name</span><input class="input" [(ngModel)]="f.displayName" maxlength="150" /></label>
+        <label class="field"><span class="field-label">API name</span><input class="input" [value]="f.displayName" readonly /><span class="field-hint">Read from the m_api table; rename the API there.</span></label>
         <label class="field"><span class="field-label">Category</span><input class="input" [(ngModel)]="f.category" maxlength="60" placeholder="e.g. Vehicle, Customs" /></label>
         <label class="field"><span class="field-label">Description</span><textarea class="input" rows="4" [(ngModel)]="f.description" maxlength="4000"></textarea></label>
         <label class="field">
@@ -154,7 +154,7 @@ export class CatalogConfigComponent implements OnInit {
       return;
     }
     this.saving = true;
-    const { apiId, updatedAt, ...body } = f;
+    const { apiId, updatedAt, displayName, ...body } = f;
     this.api.updateCatalogConfig(apiId, body).pipe(finalize(() => (this.saving = false))).subscribe({
       next: updated => {
         const row = this.rows.find(r => r.apiId === apiId);

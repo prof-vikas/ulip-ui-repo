@@ -5,7 +5,7 @@ import { CatalogItem, MenuNode } from './rbac.models';
 
 /**
  * API names as the backend has them, so no page carries its own. Source: the published catalog
- * (API Catalog Config > Display name), then the user's menu label for the same page.
+ * (ulip-rbac reads the name from m_api), then the user's menu label for the same page.
  */
 @Injectable({ providedIn: 'root' })
 export class ApiNamesService {
