@@ -197,6 +197,54 @@ export interface CatalogConfig {
   updatedAt?: string;
 }
 
+/** Daily cap and today's usage of one API (or of several APIs sharing one allowance). A null cap = no cap. */
+export interface ApiLimit {
+  code: string;
+  name: string;
+  /** m_api ids sharing this cap, e.g. "1,8". */
+  apiIds: string | null;
+  dailyLimit: number | null;
+  /** Cap for each client that has none of its own. */
+  defaultClientLimit: number | null;
+  warnPercent: number;
+  usedToday: number;
+  refusedToday: number;
+  remainingToday: number | null;
+  clientCapsTotal: number;
+  /** The clients' own caps add up to more than the total cap. */
+  overAllocated: boolean;
+}
+
+/** Fields left out stay as they are; removing a cap needs its flag. */
+export interface ApiLimitUpdate {
+  dailyLimit?: number;
+  defaultClientLimit?: number;
+  warnPercent?: number;
+  removeDailyLimit?: boolean;
+  removeDefaultClientLimit?: boolean;
+}
+
+/** One client's cap and today's usage on one API. */
+export interface ClientLimit {
+  code: string;
+  name: string;
+  /** 0 = users that are not linked to a client; it cannot have a cap of its own. */
+  clientId: number;
+  clientName: string | null;
+  /** Cap in force: the client's own, else the API's default. */
+  dailyLimit: number | null;
+  usingDefault: boolean;
+  usedToday: number;
+  refusedToday: number;
+  remainingToday: number | null;
+}
+
+export interface LimitDayUsage {
+  day: string;
+  used: number;
+  refused: number;
+}
+
 export interface AuditLog {
   id: number;
   actorUserId?: number;

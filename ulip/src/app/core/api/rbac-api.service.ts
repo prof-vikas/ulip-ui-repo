@@ -3,7 +3,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import {
-  AccessRequest, AccessRequestHistory, AccountSummary, ApiKey, ApiToken, Notifications, ApiKeyCreated, AuditLog, CatalogConfig,
+  AccessRequest, AccessRequestHistory, AccountSummary, ApiKey, ApiLimit, ApiLimitUpdate, ApiToken, ClientLimit, LimitDayUsage, Notifications, ApiKeyCreated, AuditLog, CatalogConfig,
   CatalogItem, CreditLedger, Environment, LoginResponse, Me, MenuNode, MenuRow, MessageResponse, Page,
   Permission, RequestStatus, Role, UserRow, Wallet
 } from './rbac.models';
@@ -222,6 +222,39 @@ export class RbacApiService {
 
   topUp(body: { userId: number; apiId: number; amount: number; note?: string }): Observable<Record<string, number>> {
     return this.http.post<Record<string, number>>(this.url('/admin/credits/top-up'), body);
+  }
+
+  // ---- Admin: daily limits (counts restart at midnight IST) ----
+  limits(): Observable<ApiLimit[]> {
+    return this.http.get<ApiLimit[]>(this.url('/admin/limits'));
+  }
+
+  updateLimit(code: string, body: ApiLimitUpdate): Observable<ApiLimit> {
+    return this.http.put<ApiLimit>(this.url(`/admin/limits/${code}`), body);
+  }
+
+  applyLimitsToAll(body: { dailyLimit?: number; defaultClientLimit?: number; overwrite: boolean }): Observable<ApiLimit[]> {
+    return this.http.post<ApiLimit[]>(this.url('/admin/limits/apply-to-all'), body);
+  }
+
+  limitClients(code: string): Observable<ClientLimit[]> {
+    return this.http.get<ClientLimit[]>(this.url(`/admin/limits/${code}/clients`));
+  }
+
+  setClientLimit(code: string, clientId: number, dailyLimit: number): Observable<ClientLimit> {
+    return this.http.put<ClientLimit>(this.url(`/admin/limits/${code}/clients/${clientId}`), { dailyLimit });
+  }
+
+  removeClientLimit(code: string, clientId: number): Observable<ClientLimit> {
+    return this.http.delete<ClientLimit>(this.url(`/admin/limits/${code}/clients/${clientId}`));
+  }
+
+  limitHistory(code: string, days: number): Observable<LimitDayUsage[]> {
+    return this.http.get<LimitDayUsage[]>(this.url(`/admin/limits/${code}/history`), { params: this.params({ days }) });
+  }
+
+  limitsOfClient(clientId: number): Observable<ClientLimit[]> {
+    return this.http.get<ClientLimit[]>(this.url(`/admin/limits/by-client/${clientId}`));
   }
 
   auditLogs(filter: { action?: string; actorUserId?: number; page?: number; size?: number }): Observable<Page<AuditLog>> {
