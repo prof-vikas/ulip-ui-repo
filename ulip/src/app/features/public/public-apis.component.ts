@@ -1,11 +1,8 @@
 import { Component, OnInit, signal } from '@angular/core';
-import { RbacApiService } from '../../core/api/rbac-api.service';
+import { RbacApiService, errorMessage } from '../../core/api/rbac-api.service';
 import { AuthService } from '../../core/auth/auth.service';
 import { CatalogItem } from '../../core/api/rbac.models';
-import { DATA_SOURCES } from './public-content';
 import { API_DOCS } from '../docs/api-docs';
-
-const norm = (v: string) => v.toLowerCase().replace(/[^a-z]/g, '');
 
 /** Public list of the published APIs (the catalog endpoint needs no sign-in). */
 @Component({
@@ -36,7 +33,11 @@ const norm = (v: string) => v.toLowerCase().replace(/[^a-z]/g, '');
 
         <app-empty-state *ngIf="loading()" [loading]="true"></app-empty-state>
 
-        <ng-container *ngIf="!loading()">
+        <app-empty-state *ngIf="!loading() && loadError()" [error]="true" title="Couldn't load the APIs" [text]="loadError()">
+          <button class="btn" (click)="load()">Try again</button>
+        </app-empty-state>
+
+        <ng-container *ngIf="!loading() && !loadError()">
           <div class="api-grid" *ngIf="filtered.length; else none">
             <article class="api" *ngFor="let a of filtered">
               <div class="api-top">
@@ -60,14 +61,11 @@ const norm = (v: string) => v.toLowerCase().replace(/[^a-z]/g, '');
             </article>
           </div>
           <ng-template #none>
-            <app-empty-state icon="apps" title="No APIs match" text="Try a different search or category."></app-empty-state>
+            <app-empty-state *ngIf="items.length" icon="apps" title="No APIs match" text="Try a different search or category."></app-empty-state>
+            <app-empty-state *ngIf="!items.length" icon="apps" title="No APIs published yet" text="Published APIs will appear here."></app-empty-state>
           </ng-template>
         </ng-container>
 
-        <div class="note" *ngIf="offline()">
-          <app-icon name="info" [size]="16"></app-icon>
-          <span>The live catalog couldn't be reached, so this list shows the data sources only. Credits and quotas appear once it's back.</span>
-        </div>
       </div>
     </section>
   `,
@@ -97,8 +95,6 @@ const norm = (v: string) => v.toLowerCase().replace(/[^a-z]/g, '');
     .api dd { margin: 0; font-weight: 600; color: var(--color-text); }
     .api-actions { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
     .spacer { flex: 1; }
-    .note { display: flex; gap: 10px; align-items: flex-start; margin-top: 20px; padding: 12px 14px; border-radius: var(--radius-md);
-            background: var(--color-surface-alt); color: var(--color-text-muted); font-size: 13.5px; }
     @media (max-width: 1000px) { .api-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 640px) { .api-grid { grid-template-columns: 1fr; } }
   `]
@@ -108,7 +104,7 @@ export class PublicApisComponent implements OnInit {
   search = '';
   category = '';
   readonly loading = signal(true);
-  readonly offline = signal(false);
+  readonly loadError = signal('');
 
   constructor(private api: RbacApiService, private auth: AuthService) {}
 
@@ -117,19 +113,19 @@ export class PublicApisComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.load();
+  }
+
+  load(): void {
+    this.loading.set(true);
+    this.loadError.set('');
     this.api.catalog().subscribe({
       next: items => {
         this.items = items.map(a => this.describe(a));
         this.loading.set(false);
       },
-      error: () => {
-        // Without the backend, still show what the platform offers.
-        this.items = DATA_SOURCES.map((s, i) => ({
-          apiId: -1 - i, name: s.name, category: s.authority, description: s.text,
-          docsUrl: s.docs ? `/docs/${s.docs}` : undefined,
-          sandboxAvailable: true, sandboxFreeCredits: 0, creditCostPerCall: 1, productionNeedsApproval: true
-        }));
-        this.offline.set(true);
+      error: err => {
+        this.loadError.set(errorMessage(err));
         this.loading.set(false);
       }
     });
@@ -146,15 +142,12 @@ export class PublicApisComponent implements OnInit {
       (!q || `${i.name} ${i.description ?? ''} ${i.category ?? ''}`.toLowerCase().includes(q)));
   }
 
-  /** Catalog rows carry internal names (FAST_TAG); show the reference title and summary where we have them. */
+  /** Name and category come from the backend; only an empty description is filled from the reference pages. */
   private describe(a: CatalogItem): CatalogItem {
     const doc = API_DOCS.find(d => d.apiId === a.apiId);
-    const src = DATA_SOURCES.find(s => norm(a.name).startsWith(norm(s.name)));
     return {
       ...a,
-      name: doc?.title ?? src?.name ?? a.name,
-      category: a.category || doc?.category || src?.authority,
-      description: a.description || doc?.summary || src?.text
+      description: a.description || doc?.summary
     };
   }
 

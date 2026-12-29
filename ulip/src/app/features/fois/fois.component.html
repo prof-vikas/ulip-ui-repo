@@ -2,8 +2,8 @@
 
 
   <div class="page-header">
-    <div class="breadcrumb">FOIS &rsaquo; FOIS {{ api }}</div>
-    <h1 class="page-title">{{ api === '01' ? 'FOIS 01 · Rake Tracking' : 'FOIS 02 · Freight Calculation' }}</h1>
+    <div class="breadcrumb">{{ '/fois' | apiName }} &rsaquo; {{ '/fois/' + api | apiName }}</div>
+    <h1 class="page-title">{{ '/fois/' + api | apiName }} · {{ api === '01' ? 'Rake Tracking' : 'Freight Calculation' }}</h1>
     <p class="page-desc" *ngIf="api === '01'">Current status, last reported station and ETA of a rail consignment by its Forwarding Note Number (FNR).</p>
     <p class="page-desc" *ngIf="api === '02'">Indian Railways freight for a commodity between two stations in a given wagon type — distance, route, charges, GST and total.</p>
   </div>

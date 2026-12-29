@@ -2,8 +2,8 @@
 
 
   <div class="page-header">
-    <div class="breadcrumb">Vahan</div>
-    <h1 class="page-title">Vahan APIs</h1>
+    <div class="breadcrumb">{{ '/vahan' | apiName }}</div>
+    <h1 class="page-title">{{ '/vahan' | apiName }} APIs</h1>
     <p class="page-desc">Select an API below to query vehicle registration details from the Vahan database.</p>
   </div>
 
@@ -18,7 +18,7 @@
         <div class="card-badge" [class.badge-live]="card.available" [class.badge-pending]="!card.available">
           {{ card.available ? 'Live' : 'Pending' }}
         </div>
-        <div class="card-id">{{ card.title }}</div>
+        <div class="card-id">{{ '/vahan/' + card.id | apiName }}</div>
       </div>
 
       <p class="card-desc">{{ card.desc }}</p>

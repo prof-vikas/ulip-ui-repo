@@ -3,15 +3,15 @@
 
   <!-- Page Header -->
   <div class="page-header">
-    <div class="breadcrumb">Vahan &rsaquo; Vahan {{ vahanNumber }}</div>
-    <h1 class="page-title">Vahan {{ vahanNumber }}</h1>
+    <div class="breadcrumb">{{ '/vahan' | apiName }} &rsaquo; {{ '/vahan/' + vahanNumber | apiName }}</div>
+    <h1 class="page-title">{{ '/vahan/' + vahanNumber | apiName }}</h1>
     <p class="page-desc">
       <ng-container *ngIf="vahanNumber === '01'">Search vehicle details by Registration Number — full RC, PUCC and permit record</ng-container>
       <ng-container *ngIf="vahanNumber === '04'">Search vehicle details by Registration Number</ng-container>
       <ng-container *ngIf="vahanNumber === '05'">Search vehicle details by Chassis Number</ng-container>
       <ng-container *ngIf="vahanNumber === '06'">Search vehicle details by Engine Number</ng-container>
       <ng-container *ngIf="vahanNumber !== '01' && vahanNumber !== '04' && vahanNumber !== '05' && vahanNumber !== '06'">
-        Query vehicle information via Vahan {{ vahanNumber }} API
+        Query vehicle information via the {{ '/vahan/' + vahanNumber | apiName }} API
       </ng-container>
     </p>
   </div>

@@ -6,8 +6,8 @@ import { menuPathToRoute } from './menu-config';
 import { MODULE_OVERVIEWS, ModuleOverviewInfo } from './module-overviews';
 
 interface Card {
-  code: string;
-  title: string;
+  /** Menu path, e.g. '/fastag/01': the name is looked up by it. */
+  path: string;
   desc: string;
   tag: string;
   example: string;
@@ -27,7 +27,7 @@ interface Card {
     <div class="page-container">
       <div class="page-header">
         <div class="breadcrumb">{{ moduleLabel() }}</div>
-        <h1 class="page-title">{{ info()?.title || moduleLabel() + ' APIs' }}</h1>
+        <h1 class="page-title">{{ moduleLabel() }} APIs</h1>
         <p class="page-desc">{{ info()?.desc || 'Select an API below to open it.' }}</p>
       </div>
 
@@ -35,7 +35,7 @@ interface Card {
         <div class="api-card card-available" *ngFor="let card of cards()">
           <div class="card-top">
             <div class="card-badge badge-live">Live</div>
-            <div class="card-id">{{ card.title }}</div>
+            <div class="card-id">{{ card.path | apiName }}</div>
           </div>
 
           <p class="card-desc">{{ card.desc }}</p>
@@ -77,8 +77,7 @@ export class ModuleOverviewComponent {
     .map(c => {
       const extra = this.info()?.cards[c.code];
       return {
-        code: c.code,
-        title: extra?.title ?? c.label,
+        path: c.path!,
         desc: extra?.desc ?? `Open ${c.label}.`,
         tag: extra?.tag ?? '',
         example: extra?.example ?? '',

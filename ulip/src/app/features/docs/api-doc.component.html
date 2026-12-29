@@ -1,8 +1,8 @@
 <div class="page" *ngIf="doc() as d; else missing">
   <div class="doc-head">
     <div>
-      <div class="eyebrow">API reference · {{ d.category }}</div>
-      <h1>{{ d.title }}</h1>
+      <div class="eyebrow">API reference · {{ categoryOf(d) }}</div>
+      <h1>{{ titleOf(d) }}</h1>
       <p class="lead">{{ d.summary }}</p>
       <div class="endpoint">
         <span class="method" [attr.data-method]="d.method">{{ d.method }}</span>
@@ -217,8 +217,8 @@
     </div>
     <div class="grid grid-3">
       <a class="panel doc-card" *ngFor="let e of index" [routerLink]="[links.docs, e.slug]">
-        <span class="doc-cat">{{ e.category }}</span>
-        <span class="doc-title">{{ e.title }}</span>
+        <span class="doc-cat">{{ categoryOf(e) }}</span>
+        <span class="doc-title">{{ titleOf(e) }}</span>
         <span class="doc-sum">{{ e.summary }}</span>
         <span class="doc-go">Read reference <app-icon name="chevron-right" [size]="14"></app-icon></span>
       </a>

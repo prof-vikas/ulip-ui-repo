@@ -3,9 +3,9 @@
 
   <!-- Page Header -->
   <div class="page-header">
-    <div class="breadcrumb">ICE GATE &rsaquo; ICE GATE {{ iceGateNumber }}</div>
-    <h1 class="page-title">ICE GATE {{ iceGateNumber }}</h1>
-    <p class="page-desc">Query customs data via ICE GATE {{ iceGateNumber }} API</p>
+    <div class="breadcrumb">{{ '/icegate' | apiName }} &rsaquo; {{ '/icegate/' + iceGateNumber | apiName }}</div>
+    <h1 class="page-title">{{ '/icegate/' + iceGateNumber | apiName }}</h1>
+    <p class="page-desc">Query customs data via the {{ '/icegate/' + iceGateNumber | apiName }} API</p>
   </div>
 
   <!-- Input Card -->

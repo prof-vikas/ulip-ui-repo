@@ -4,6 +4,7 @@ import { filter } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
 import { LayoutService } from '../../core/layout/layout.service';
 import { ApiAccessService } from '../../core/api/api-access.service';
+import { ApiNamesService } from '../../core/api/api-names.service';
 import { Environment } from '../../core/api/rbac.models';
 import { MenuNode } from '../../core/api/rbac.models';
 import { moduleForMenuCode } from '../../core/menu/menu-config';
@@ -129,7 +130,9 @@ const HOME = '/dashboard/home';
   `]
 })
 export class TopbarComponent {
-  title = '';
+  private routeTitle = '';
+  /** '/vahan' or '/vahan/04' on a data API page: titled with the backend's name. */
+  private dataPath = '';
   section = '';
   menuOpen = false;
   showBack = false;
@@ -144,6 +147,7 @@ export class TopbarComponent {
     public auth: AuthService,
     public layout: LayoutService,
     public apiAccess: ApiAccessService,
+    private names: ApiNamesService,
     private router: Router
   ) {
     this.readTitle();
@@ -151,6 +155,10 @@ export class TopbarComponent {
       this.menuOpen = false;
       this.readTitle();
     });
+  }
+
+  get title(): string {
+    return this.dataPath ? this.names.forPath(this.dataPath) : this.routeTitle;
   }
 
   setEnv(env: Environment): void {
@@ -204,10 +212,13 @@ export class TopbarComponent {
       r = r.firstChild;
     }
     const data = r.data;
-    const id = r.paramMap.get('id');
     const path = this.router.url.split(/[?#]/)[0];
     this.showBack = path !== '/dashboard' && path !== HOME;
-    this.title = (data['title'] as string ?? '') + (id ? ` ${id}` : '');
+    this.dataPath = data['module'] ? path.replace(/^\/dashboard/, '') : '';
+    if (this.dataPath) {
+      this.names.load();
+    }
+    this.routeTitle = data['title'] as string ?? '';
     this.section = (data['section'] as string) ?? '';
   }
 }

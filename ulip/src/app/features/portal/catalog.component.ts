@@ -30,8 +30,10 @@ import { InboxService } from '../../core/inbox/inbox.service';
       <app-empty-state *ngIf="!loading && loadError" [error]="true" title="Couldn't load the catalog" [text]="loadError">
         <button class="btn" (click)="load()">Try again</button>
       </app-empty-state>
-      <app-empty-state *ngIf="!loading && !loadError && !filtered.length" icon="apps" title="No APIs match"
-        text="Published APIs appear here. Try a different search."></app-empty-state>
+      <app-empty-state *ngIf="!loading && !loadError && items.length && !filtered.length" icon="apps" title="No APIs match"
+        text="Try a different search or category."></app-empty-state>
+      <app-empty-state *ngIf="!loading && !loadError && !items.length" icon="apps" title="No APIs published yet"
+        text="Published APIs will appear here."></app-empty-state>
 
       <div class="grid grid-3">
         <article class="panel api" *ngFor="let api of filtered">

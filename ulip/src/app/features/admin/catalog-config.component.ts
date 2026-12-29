@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { finalize } from 'rxjs/operators';
 import { RbacApiService, errorMessage } from '../../core/api/rbac-api.service';
+import { ApiNamesService } from '../../core/api/api-names.service';
 import { CatalogConfig } from '../../core/api/rbac.models';
 import { NotifyService } from '../../shared/ui/notify.service';
 
@@ -115,7 +116,7 @@ export class CatalogConfigComponent implements OnInit {
   error = '';
   form: CatalogConfig | null = null;
 
-  constructor(private api: RbacApiService, private notify: NotifyService) {}
+  constructor(private api: RbacApiService, private notify: NotifyService, private names: ApiNamesService) {}
 
   ngOnInit(): void {
     this.api.catalogConfig().pipe(finalize(() => (this.loading = false))).subscribe({
@@ -140,6 +141,7 @@ export class CatalogConfigComponent implements OnInit {
     this.api.updateCatalogConfig(c.apiId, { publicApi }).subscribe({
       next: updated => {
         Object.assign(c, updated);
+        this.names.refresh();
         this.notify.success(`${c.displayName} ${publicApi ? 'published' : 'unpublished'}.`);
       },
       error: err => this.notify.error(errorMessage(err))
@@ -160,6 +162,7 @@ export class CatalogConfigComponent implements OnInit {
           Object.assign(row, updated);
         }
         this.form = null;
+        this.names.refresh();
         this.notify.success('Catalog entry saved.');
       },
       error: err => this.notify.error(errorMessage(err))

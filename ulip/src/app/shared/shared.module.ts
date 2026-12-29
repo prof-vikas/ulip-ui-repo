@@ -10,6 +10,7 @@ import { EmptyStateComponent } from './ui/empty-state.component';
 import { DialogComponent } from './ui/dialog.component';
 import { NotifyHostComponent } from './ui/notify-host.component';
 import { PagerComponent } from './ui/pager.component';
+import { ApiNamePipe } from './ui/api-name.pipe';
 import { HasPermissionDirective } from './ui/has-permission.directive';
 import { ThemeToggleComponent } from './theme-toggle/theme-toggle.component';
 
@@ -21,6 +22,7 @@ const SHARED = [
   DialogComponent,
   NotifyHostComponent,
   PagerComponent,
+  ApiNamePipe,
   HasPermissionDirective,
   ThemeToggleComponent
 ];

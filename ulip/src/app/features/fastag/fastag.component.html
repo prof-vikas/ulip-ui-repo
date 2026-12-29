@@ -2,8 +2,8 @@
 
 
   <div class="page-header">
-    <div class="breadcrumb">FASTag &rsaquo; FASTag {{ api }}</div>
-    <h1 class="page-title">{{ api === '01' ? 'FASTag 01 · Toll Plaza Crossings' : 'FASTag 02 · Tag Details' }}</h1>
+    <div class="breadcrumb">{{ '/fastag' | apiName }} &rsaquo; {{ '/fastag/' + api | apiName }}</div>
+    <h1 class="page-title">{{ '/fastag/' + api | apiName }} · {{ api === '01' ? 'Toll Plaza Crossings' : 'Tag Details' }}</h1>
     <p class="page-desc" *ngIf="api === '01'">Recent toll-plaza reads of a vehicle: plaza, time, lane direction and location.</p>
     <p class="page-desc" *ngIf="api === '02'">The FASTag issued to a vehicle — tag id, status, class and issuing bank. Search by vehicle number, tag id, or both.</p>
   </div>

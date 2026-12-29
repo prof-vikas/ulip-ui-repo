@@ -1,5 +1,6 @@
 import { Component, HostBinding, computed, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { ApiNamesService } from '../../core/api/api-names.service';
 import { AuthService } from '../../core/auth/auth.service';
 import { ApiDoc } from './doc.model';
 import { API_DOCS } from './api-docs';
@@ -63,7 +64,8 @@ export class ApiDocComponent {
     return !!d && !!d.portalPath && this.auth.menuAllows(`/dashboard${d.portalPath}`);
   });
 
-  constructor(route: ActivatedRoute, private auth: AuthService) {
+  constructor(route: ActivatedRoute, private auth: AuthService, private names: ApiNamesService) {
+    names.load();
     this.isPublic = !!route.snapshot.data['public'];
     this.links = this.isPublic
       ? { docs: '/docs', catalog: '/catalog', keys: this.auth.isLoggedIn() ? '/dashboard/keys' : '/signup' }
@@ -74,6 +76,16 @@ export class ApiDocComponent {
       this.doc.set(slug ? DOCS[slug] ?? null : null);
       this.lang.set('curl');
     });
+  }
+
+  /** Backend name plus this page's subject: 'FAST_TAG — Toll Plaza Crossings'. The written title is only for an unpublished API. */
+  titleOf(d: { apiId: number; title: string }): string {
+    const name = this.names.item(d.apiId)?.name;
+    return name ? [name, ...d.title.split(' — ').slice(1)].join(' — ') : d.title;
+  }
+
+  categoryOf(d: { apiId: number; category: string }): string {
+    return this.names.item(d.apiId)?.category || d.category;
   }
 
   get signedIn(): boolean {
@@ -109,7 +121,7 @@ export class ApiDocComponent {
           `TOKEN=$(curl -s -X POST "${TOKEN_URL}" \\`,
           '  -H "X-API-Key: $GATIVRA_API_KEY" | jq -r .access_token)',
           '',
-          `# 2. Call ${d.title.split(' —')[0]}`,
+          `# 2. Call ${this.titleOf(d).split(' —')[0]}`,
           `curl -s -X ${d.method} "${url}" \\`,
           '  -H "Authorization: Bearer $TOKEN" \\',
           '  -H "Content-Type: application/json" \\',
