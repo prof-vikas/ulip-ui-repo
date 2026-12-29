@@ -16,14 +16,14 @@ import { PASSWORD_HINT, PASSWORD_PATTERN, matchPassword } from './signup.compone
         <div class="login-card">
           <div class="card-header">
             <h2>{{ step === 1 ? 'Reset password' : 'Set a new password' }}</h2>
-            <p *ngIf="step === 1">Enter your account e-mail and we'll send you a reset code.</p>
-            <p *ngIf="step === 2">If <b>{{ emailForm.value.email }}</b> has an account, a code is on its way.</p>
+            <p *ngIf="step === 1">Enter your username or e-mail and we'll send a reset code to the e-mail saved on your account.</p>
+            <p *ngIf="step === 2">If <b>{{ emailForm.value.email }}</b> has an account, a code is on its way to its e-mail. If several accounts share that e-mail, the mail lists their usernames: go back and enter yours.</p>
           </div>
 
           <form *ngIf="step === 1" [formGroup]="emailForm" (ngSubmit)="sendCode()" novalidate>
             <div class="form-group">
-              <label for="email">E-mail <span class="required">*</span></label>
-              <input id="email" type="email" formControlName="email" autocomplete="email"
+              <label for="email">Username or e-mail <span class="required">*</span></label>
+              <input id="email" type="text" formControlName="email" autocomplete="username" maxlength="150"
                      [class.field-invalid]="emailForm.invalid && emailForm.get('email')?.touched" />
             </div>
             <div class="alert-error" *ngIf="error" role="alert"><app-icon name="alert" [size]="15"></app-icon> {{ error }}</div>
@@ -54,7 +54,7 @@ import { PASSWORD_HINT, PASSWORD_PATTERN, matchPassword } from './signup.compone
               <span *ngIf="!loading">Update password</span>
               <span *ngIf="loading" class="spinner"></span>
             </button>
-            <p class="switch-auth"><button type="button" class="link-btn" (click)="step = 1; error = ''">Use a different e-mail</button></p>
+            <p class="switch-auth"><button type="button" class="link-btn" (click)="step = 1; error = ''">Use a different username or e-mail</button></p>
           </form>
 
           <p class="switch-auth">Remembered it? <a routerLink="/login">Back to sign in</a></p>
@@ -72,7 +72,7 @@ export class ForgotPasswordComponent {
   resetForm: FormGroup;
 
   constructor(fb: FormBuilder, private api: RbacApiService, private router: Router) {
-    this.emailForm = fb.group({ email: ['', [Validators.required, Validators.email]] });
+    this.emailForm = fb.group({ email: ['', [Validators.required, Validators.pattern(/\S/)]] });
     this.resetForm = fb.group({
       otp: ['', [Validators.required, Validators.pattern(/^\d{4,8}$/)]],
       newPassword: ['', [Validators.required, Validators.pattern(PASSWORD_PATTERN)]],
@@ -103,7 +103,8 @@ export class ForgotPasswordComponent {
     this.loading = true;
     this.error = '';
     this.api.resetPassword(email, otp.trim(), newPassword).pipe(finalize(() => (this.loading = false))).subscribe({
-      next: () => this.router.navigate(['/login'], { queryParams: { reset: 1, email } }),
+      // the login needs the username, which can differ from what was typed here
+      next: res => this.router.navigate(['/login'], { queryParams: { reset: 1, email: res.username ?? email } }),
       error: err => (this.error = errorMessage(err, 'That code is not valid or has expired.'))
     });
   }

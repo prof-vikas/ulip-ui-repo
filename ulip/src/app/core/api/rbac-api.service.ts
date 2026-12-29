@@ -49,12 +49,13 @@ export class RbacApiService {
     return this.http.post<MessageResponse>(this.url('/auth/resend-otp'), { email });
   }
 
+  /** email: a username or an e-mail, here and in resetPassword. */
   forgotPassword(email: string, captchaToken?: string): Observable<MessageResponse> {
     return this.http.post<MessageResponse>(this.url('/auth/forgot-password'), { email, captchaToken });
   }
 
-  resetPassword(email: string, otp: string, newPassword: string): Observable<MessageResponse> {
-    return this.http.post<MessageResponse>(this.url('/auth/reset-password'), { email, otp, newPassword });
+  resetPassword(email: string, otp: string, newPassword: string): Observable<MessageResponse & { username?: string }> {
+    return this.http.post<MessageResponse & { username?: string }>(this.url('/auth/reset-password'), { email, otp, newPassword });
   }
 
   // ---- Me ----
