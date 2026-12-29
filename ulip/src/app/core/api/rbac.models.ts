@@ -284,6 +284,107 @@ export interface Notifications {
   items: NotificationItem[];
 }
 
+/** The report on all client calls, or the one on Surepass. */
+export type ReportKind = 'calls' | 'surepass';
+
+export interface ReportFilter {
+  from: string;
+  to: string;
+  api: string;
+  /** '0' for users without a client. */
+  clientId: string;
+  /** success, failed, none or a code. */
+  status: string;
+  source: string;
+  number: string;
+}
+
+export interface ReportOption {
+  id: string;
+  name: string;
+}
+
+export interface ReportOptions {
+  apis: ReportOption[];
+  clients: ReportOption[];
+  sources: string[];
+  statuses: string[];
+}
+
+export interface ReportGroup {
+  key: string;
+  name: string;
+  total: number;
+  success: number;
+  failed: number;
+  /** Calls whose log row has no code. */
+  unknown: number;
+  avgMs: number | null;
+}
+
+export interface ReportBucket {
+  from: string;
+  to: string;
+  total: number;
+  success: number;
+  failed: number;
+  unknown: number;
+}
+
+export interface ReportSummary {
+  totals: ReportGroup;
+  trend: ReportBucket[];
+  byApi: ReportGroup[];
+  byClient: ReportGroup[];
+  bySource: ReportGroup[];
+  byStatus: ReportGroup[];
+}
+
+export interface ReportCall {
+  id: number;
+  callNo: number | null;
+  time: string;
+  api: string | null;
+  client: string | null;
+  user: string | null;
+  number: string | null;
+  code: string | null;
+  message: string | null;
+  success: boolean | null;
+  source: string | null;
+  ms: number | null;
+}
+
+export interface ReportProviderCall {
+  id: number;
+  provider: string;
+  api: string;
+  source: string;
+  code: string | null;
+  success: boolean;
+  message: string | null;
+  time: string;
+  ms: number | null;
+  request: string | null;
+  response: string | null;
+}
+
+export interface ReportStep {
+  order: number;
+  source: string;
+  outcome: string;
+  reason: string | null;
+  ms: number | null;
+}
+
+export interface ReportCallDetail {
+  call: ReportCall;
+  request: string | null;
+  response: string | null;
+  providerCalls: ReportProviderCall[];
+  steps: ReportStep[];
+}
+
 /** Error body every ulip-rbac endpoint returns. */
 export interface ApiError {
   status: number;

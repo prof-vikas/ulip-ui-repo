@@ -5,7 +5,7 @@ import { environment } from '../../../environments/environment';
 import {
   AccessRequest, AccessRequestHistory, AccountSummary, ApiKey, ApiLimit, ApiLimitUpdate, ApiToken, ClientLimit, LimitDayUsage, Notifications, ApiKeyCreated, AuditLog, CatalogConfig,
   CatalogItem, CreditLedger, Environment, LoginResponse, Me, MenuNode, MenuRow, MessageResponse, Page,
-  Permission, RequestStatus, Role, UserRow, Wallet
+  Permission, ReportCall, ReportCallDetail, ReportFilter, ReportKind, ReportOptions, ReportSummary, RequestStatus, Role, UserRow, Wallet
 } from './rbac.models';
 
 /** Every ulip-rbac endpoint the portal uses, in one place. */
@@ -256,6 +256,23 @@ export class RbacApiService {
 
   limitsOfClient(clientId: number): Observable<ClientLimit[]> {
     return this.http.get<ClientLimit[]>(this.url(`/admin/limits/by-client/${clientId}`));
+  }
+
+  // ---- Admin: reports (days are days in India) ----
+  reportOptions(kind: ReportKind, from: string, to: string): Observable<ReportOptions> {
+    return this.http.get<ReportOptions>(this.url(`/admin/reports/${kind}/options`), { params: this.params({ from, to }) });
+  }
+
+  reportSummary(kind: ReportKind, filter: ReportFilter, interval: string): Observable<ReportSummary> {
+    return this.http.get<ReportSummary>(this.url(`/admin/reports/${kind}/summary`), { params: this.params({ ...filter, interval }) });
+  }
+
+  reportCalls(kind: ReportKind, filter: ReportFilter, page: number, size: number): Observable<Page<ReportCall>> {
+    return this.http.get<Page<ReportCall>>(this.url(`/admin/reports/${kind}`), { params: this.params({ ...filter, page, size }) });
+  }
+
+  reportCall(kind: ReportKind, id: number): Observable<ReportCallDetail> {
+    return this.http.get<ReportCallDetail>(this.url(`/admin/reports/${kind}/${id}`));
   }
 
   auditLogs(filter: { action?: string; actorUserId?: number; page?: number; size?: number }): Observable<Page<AuditLog>> {

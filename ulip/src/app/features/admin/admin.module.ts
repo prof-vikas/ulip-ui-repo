@@ -13,12 +13,18 @@ import { LimitDrawerComponent } from './limits/limit-drawer.component';
 import { ClientLimitsComponent } from './limits/client-limits.component';
 import { ClientCapComponent } from './limits/client-cap.component';
 import { UsageMeterComponent } from './limits/usage-meter.component';
+import { ReportsComponent } from './reports/reports.component';
+import { TrendChartComponent } from './reports/trend-chart.component';
+import { ReportGroupsComponent } from './reports/report-groups.component';
+import { CallDrawerComponent } from './reports/call-drawer.component';
+import { CallStatusComponent } from './reports/call-status.component';
 
 const ADMIN = 'Administration';
 
 // Mounted at /dashboard/admin; paths match the ulip-rbac ADMIN_* menu paths.
 const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: '/dashboard' },
+  { path: 'reports', component: ReportsComponent, data: { permission: 'REPORT_VIEW', title: 'Reports', section: ADMIN } },
   { path: 'approvals', component: ApprovalsComponent, data: { permission: 'ACCESS_APPROVE', title: 'Approvals', section: ADMIN } },
   { path: 'users', component: UsersComponent, data: { permission: 'USER_MANAGE', title: 'Users', section: ADMIN } },
   { path: 'roles', component: RolesComponent, data: { permission: 'ROLE_MANAGE', title: 'Roles & Permissions', section: ADMIN } },
@@ -33,7 +39,8 @@ const routes: Routes = [
   declarations: [
     ApprovalsComponent, UsersComponent, RolesComponent, MenusComponent,
     CatalogConfigComponent, CreditsComponent, AuditComponent,
-    LimitsComponent, LimitDrawerComponent, ClientLimitsComponent, ClientCapComponent, UsageMeterComponent
+    LimitsComponent, LimitDrawerComponent, ClientLimitsComponent, ClientCapComponent, UsageMeterComponent,
+    ReportsComponent, TrendChartComponent, ReportGroupsComponent, CallDrawerComponent, CallStatusComponent
   ],
   imports: [SharedModule, RouterModule.forChild(routes)]
 })
